@@ -1,11 +1,26 @@
 # Encode URL
 
-[![NPM Version][npm-image]][npm-url]
-[![NPM Downloads][downloads-image]][downloads-url]
-[![Build Status][ci-image]][ci-url]
-[![Test Coverage][coveralls-image]][coveralls-url]
+[![CI][ci-image]][ci-url]
 
 Encode a URL to a percent-encoded form, excluding already-encoded sequences.
+
+## This fork
+
+This is [abedmurrar/encodeurl](https://github.com/abedmurrar/encodeurl),
+a fork of [pillarjs/encodeurl](https://github.com/pillarjs/encodeurl) used
+by [abedmurrar/express](https://github.com/abedmurrar/express). It behaves
+exactly as encodeurl 2.0.3 does (a differential test gives both every UTF-16
+code unit, every pair of ASCII characters, random URLs with escapes, runs of
+`%` and lone surrogates, and values that are not strings, and compares the
+results and errors), and differs only in how it is built:
+
+  * strict TypeScript in `src/`, compiled to CommonJS (never ESM-only), with
+    a hand-written `index.d.ts` in the shape of `@types/encodeurl`
+  * Node.js 22 or newer
+  * tests on `node:test`, with 100% coverage, and a benchmark against 2.0.3
+
+It follows the 2.x line, because encodeurl 3 is ESM-only. It is not
+published to npm: abedmurrar/express vendors it.
 
 ## Installation
 
@@ -13,10 +28,12 @@ Encode a URL to a percent-encoded form, excluding already-encoded sequences.
 npm install encodeurl
 ```
 
+(That installs upstream's package. This fork isn't on npm; see "This fork".)
+
 ## API
 
 ```js
-var encodeUrl = require('encodeurl')
+const encodeUrl = require('encodeurl')
 ```
 
 ### encodeUrl(url)
@@ -32,15 +49,15 @@ This encode is meant to be "safe" and does not throw errors. It will try as hard
 ### Encode a URL containing user-controlled data
 
 ```js
-var encodeUrl = require('encodeurl')
-var escapeHtml = require('escape-html')
+const encodeUrl = require('encodeurl')
+const escapeHtml = require('escape-html')
 
 http.createServer(function onRequest (req, res) {
   // get encoded form of inbound url
-  var url = encodeUrl(req.url)
+  const url = encodeUrl(req.url)
 
   // create html message
-  var body = '<p>Location ' + escapeHtml(url) + ' not found</p>'
+  const body = '<p>Location ' + escapeHtml(url) + ' not found</p>'
 
   // send a 404
   res.statusCode = 404
@@ -53,13 +70,13 @@ http.createServer(function onRequest (req, res) {
 ### Encode a URL for use in a header field
 
 ```js
-var encodeUrl = require('encodeurl')
-var escapeHtml = require('escape-html')
-var url = require('url')
+const encodeUrl = require('encodeurl')
+const escapeHtml = require('escape-html')
+const url = require('node:url')
 
 http.createServer(function onRequest (req, res) {
   // parse inbound url
-  var href = url.parse(req)
+  const href = url.parse(req)
 
   // set new host for redirect
   href.host = 'localhost'
@@ -67,10 +84,10 @@ http.createServer(function onRequest (req, res) {
   href.slashes = true
 
   // create location header
-  var location = encodeUrl(url.format(href))
+  const location = encodeUrl(url.format(href))
 
   // create html message
-  var body = '<p>Redirecting to new site: ' + escapeHtml(location) + '</p>'
+  const body = '<p>Redirecting to new site: ' + escapeHtml(location) + '</p>'
 
   // send a 301
   res.statusCode = 301
@@ -99,7 +116,14 @@ It is expected that any output from `new URL(url)` will not change when used wit
 ```sh
 $ npm test
 $ npm run lint
+$ npm run typecheck
 ```
+
+## Benchmark
+
+`npm run bench` compares this fork with encodeurl 2.0.3 on the same inputs
+(tinybench). CI runs it on every pull request and writes the table to the
+job summary.
 
 ## References
 
@@ -113,11 +137,5 @@ $ npm run lint
 
 [MIT](LICENSE)
 
-[npm-image]: https://img.shields.io/npm/v/encodeurl
-[npm-url]: https://npmjs.org/package/encodeurl
-[downloads-image]: https://img.shields.io/npm/dm/encodeurl
-[downloads-url]: https://npmcharts.com/compare/encodeurl?minimal=true
-[ci-image]: https://img.shields.io/github/actions/workflow/status/pillarjs/encodeurl/ci.yml?branch=master
-[ci-url]: https://github.com/pillarjs/encodeurl/actions/workflows/ci.yml
-[coveralls-image]: https://img.shields.io/coverallsCoverage/github/pillarjs/encodeurl?branch=master
-[coveralls-url]: https://coveralls.io/r/pillarjs/encodeurl?branch=master
+[ci-image]: https://github.com/abedmurrar/encodeurl/actions/workflows/ci.yml/badge.svg?branch=2.x
+[ci-url]: https://github.com/abedmurrar/encodeurl/actions/workflows/ci.yml
